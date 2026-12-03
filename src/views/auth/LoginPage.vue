@@ -69,7 +69,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { IonPage, IonContent, IonList, IonItem, IonInput, IonButton, IonIcon, IonSpinner } from '@ionic/vue';
+import { IonPage, IonContent, IonList, IonItem, IonInput, IonButton, IonIcon, IonSpinner, onIonViewWillEnter } from '@ionic/vue';
 import { radioOutline, eyeOutline, eyeOffOutline } from 'ionicons/icons';
 import { useAuthStore } from '@/stores/auth.store';
 import { frError, resetPassword } from '@/services/auth.service';
@@ -82,6 +82,13 @@ const showPassword = ref(false);
 const loading = ref(false);
 const error = ref('');
 const info = ref('');
+
+onIonViewWillEnter(() => {
+  if (auth.disabled) {
+    error.value = 'Votre compte a été désactivé. Contactez un administrateur.';
+    auth.disabled = false;
+  }
+});
 
 async function submit() {
   error.value = info.value = '';

@@ -15,7 +15,10 @@ service cloud.firestore {
 
     match /admins/{uid} {
       allow read: if authenticated() && request.auth.uid == uid;
-      allow write: if false;
+      // Gestion des rôles depuis l'interface admin (le backend Admin SDK est absent).
+      allow create: if isAdmin();
+      allow delete: if isAdmin() && request.auth.uid != uid;
+      allow update: if false;
     }
 
     match /users/{uid} {
@@ -28,13 +31,28 @@ service cloud.firestore {
         && request.resource.data.role == 'user'
         && request.resource.data.actif == true;
 
-      // Seuls ces champs sont modifiables (jamais role, actif, uid, email)
+      // Profil personnel : champs limités (jamais role, actif, uid, email)
       allow update: if authenticated()
-        && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['nom', 'photoURL', 'updatedAt']);
+        && (
+          (
+            request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['nom', 'photoURL', 'updatedAt'])
+          )
+          ||
+          // Gestion admin : activation/désactivation et rôle applicatif.
+          (
+            isAdmin()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['actif', 'role', 'updatedAt'])
+            && request.resource.data.role in ['admin', 'user']
+            && request.resource.data.actif is bool
+          )
+        );
 
-      allow delete: if false;
+      // Suppression du document Firestore uniquement (le compte Firebase Auth
+      // ne peut pas être supprimé sans Admin SDK côté serveur).
+      allow delete: if isAdmin() && request.auth.uid != uid;
 
       match /favoris/{radioId} {
         allow read, delete: if authenticated() && request.auth.uid == uid;

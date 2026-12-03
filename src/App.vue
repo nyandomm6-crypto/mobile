@@ -16,6 +16,7 @@ import { initPush } from '@/services/notification.service';
 import { resetRadio, useRadio } from '@/composables/useRadio';
 import { useFavoris } from '@/composables/useFavoris';
 import { useNotifications } from '@/composables/useNotifications';
+import { resetUsers } from '@/composables/useUsers';
 
 const route = useRoute();
 const router = useRouter();
@@ -37,6 +38,7 @@ watch(
     resetRadio();
     resetFavoris();
     resetNotifications();
+    resetUsers();
     if (uid) {
       void loadRadios();
       initPush(uid, (radioId) => router.push(`/radio/${radioId}`)).catch(console.error);

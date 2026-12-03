@@ -18,10 +18,18 @@
           <ion-card class="app-card">
             <ion-card-header><ion-card-title>{{ activeCount }}</ion-card-title><ion-card-subtitle>Actives</ion-card-subtitle></ion-card-header>
           </ion-card>
+          <ion-card class="app-card">
+            <ion-card-header><ion-card-title>{{ userTotal }}</ion-card-title><ion-card-subtitle>Utilisateurs</ion-card-subtitle></ion-card-header>
+          </ion-card>
+          <ion-card class="app-card">
+            <ion-card-header><ion-card-title>{{ userAdmins }}</ion-card-title><ion-card-subtitle>Admins</ion-card-subtitle></ion-card-header>
+          </ion-card>
         </div>
         <p v-if="error" class="error-text">{{ error }}</p>
+        <p v-if="usersError" class="error-text">{{ usersError }}</p>
         <ion-button expand="block" class="btn btn-primary" router-link="/admin/radios/new"><ion-icon slot="start" :icon="add" /> Ajouter une radio</ion-button>
         <ion-button expand="block" fill="outline" class="btn btn-outline" router-link="/admin/radios">Gérer les radios</ion-button>
+        <ion-button expand="block" fill="outline" class="btn btn-outline" router-link="/admin/users"><ion-icon slot="start" :icon="peopleOutline" /> Gérer les utilisateurs</ion-button>
         <!-- <ion-button expand="block" fill="outline" color="medium" @click="seed">Créer les catégories par défaut</ion-button>
         <p v-if="info" style="text-align: center; color: var(--ion-color-success)">{{ info }}</p> -->
         <ion-button expand="block" fill="clear" class="btn btn-ghost" router-link="/tabs/home">Voir l’application côté utilisateur</ion-button>
@@ -33,12 +41,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonGrid, IonRow, IonCol, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonRefresher, IonRefresherContent, onIonViewWillEnter } from '@ionic/vue';
-import { add, personCircleOutline } from 'ionicons/icons';
+import { add, peopleOutline, personCircleOutline } from 'ionicons/icons';
 import { useRadio } from '@/composables/useRadio';
+import { useUsers } from '@/composables/useUsers';
 import { radioService } from '@/services/radio.service';
 import { apiError } from '@/services/api.service';
 
 const { radios, error, loadRadios } = useRadio();
+const { total: userTotal, adminCount: userAdmins, error: usersError, loadUsers } = useUsers();
 const info = ref('');
 const activeCount = computed(() => radios.value.filter((r) => r.actif).length);
 
@@ -52,10 +62,10 @@ async function seed() {
 }
 
 async function refresh(ev: CustomEvent) {
-  await loadRadios();
+  await Promise.all([loadRadios(), loadUsers()]);
   (ev.target as any).complete();
 }
-onIonViewWillEnter(loadRadios);
+onIonViewWillEnter(() => Promise.all([loadRadios(), loadUsers()]));
 </script>
 
 <style scoped>

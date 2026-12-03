@@ -53,7 +53,7 @@ import { logOutOutline } from 'ionicons/icons';
 import { useAuthStore } from '@/stores/auth.store';
 import { usePlayerStore } from '@/stores/player.store';
 import { updateProfile } from 'firebase/auth';
-import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { auth as fbAuth, db } from '@/services/firebase';
 import { apiError } from '@/services/api.service';
 
@@ -74,7 +74,8 @@ async function save() {
   saving.value = true;
   try {
     const n = nom.value.trim();
-    await updateDoc(doc(db, 'users', fbAuth.currentUser!.uid), { nom: n, updatedAt: serverTimestamp() });
+    // merge: true pour réparer les comptes admin créés manuellement sans doc users/{uid}.
+    await setDoc(doc(db, 'users', fbAuth.currentUser!.uid), { nom: n, updatedAt: serverTimestamp() }, { merge: true });
     await updateProfile(fbAuth.currentUser!, { displayName: n });
     auth.setDisplayName(nom.value.trim());
     (await toastController.create({ message: 'Profil mis à jour', duration: 1800 })).present();

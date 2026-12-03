@@ -24,6 +24,7 @@ const routes: RouteRecordRaw[] = [
   { path: '/player/:id', component: () => import('@/views/user/PlayerPage.vue'), meta: { requiresAuth: true } },
 
   { path: '/admin', component: () => import('@/views/admin/AdminDashboardPage.vue'), meta: { requiresAdmin: true } },
+  { path: '/admin/users', component: () => import('@/views/admin/AdminUserListPage.vue'), meta: { requiresAdmin: true } },
   { path: '/admin/radios', component: () => import('@/views/admin/AdminRadioListPage.vue'), meta: { requiresAdmin: true } },
   { path: '/admin/radios/new', component: () => import('@/views/admin/AdminRadioFormPage.vue'), meta: { requiresAdmin: true } },
   { path: '/admin/radios/:id/edit', component: () => import('@/views/admin/AdminRadioFormPage.vue'), meta: { requiresAdmin: true } },
