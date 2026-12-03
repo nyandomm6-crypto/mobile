@@ -1,1 +1,0 @@
-import{d as t,c as r,w as e,e as o,o as n,b as a,I as s,x as l}from"./index-B_lBsfg1.js";import{P as c}from"./ProfileForm-VowlC4AA.js";import"./api.service-CPHIzfyu.js";const d=t({__name:"ProfilePage",setup(f){return(_,m)=>(n(),r(o(l),null,{default:e(()=>[a(o(s),null,{default:e(()=>[a(c)]),_:1})]),_:1}))}});export{d as default};

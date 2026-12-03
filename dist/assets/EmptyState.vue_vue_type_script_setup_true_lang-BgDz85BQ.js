@@ -1,1 +1,0 @@
-import{d as a,r as t,o,p as n,b as c,e as r,g as l,f as i,t as d,aL as p}from"./index-B_lBsfg1.js";const m={class:"center-box"},_=a({__name:"EmptyState",props:{message:{},icon:{default:t}},setup(e){return(s,u)=>(o(),n("div",m,[c(r(l),{icon:e.icon,style:{"font-size":"56px"}},null,8,["icon"]),i("p",null,d(e.message),1),p(s.$slots,"default")]))}});export{_};
