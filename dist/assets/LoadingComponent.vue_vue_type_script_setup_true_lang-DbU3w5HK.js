@@ -1,0 +1,1 @@
+import{d as e,o as n,p as o,b as s,e as t,s as a}from"./index-B_lBsfg1.js";const c={class:"center-box"},i=e({__name:"LoadingComponent",setup(r){return(_,p)=>(n(),o("div",c,[s(t(a),{name:"crescent"})]))}});export{i as _};

@@ -1,0 +1,1 @@
+import{a6 as i,a0 as n,y as o}from"./index-B_lBsfg1.js";const e=o([]),c=n(()=>e.value.filter(t=>!t.read).length);function u(){async function t(){try{e.value=await i.list()}catch(a){console.warn("notifications",a)}}async function r(a){a.read||(a.read=!0,await i.markRead(a.id).catch(()=>a.read=!1))}return{items:e,unread:c,load:t,markRead:r}}export{u};

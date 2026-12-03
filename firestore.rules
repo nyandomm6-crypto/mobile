@@ -1,0 +1,74 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function authenticated() {
+      return request.auth != null;
+    }
+
+    // Admin = document admins/{uid} créé à la main dans la console Firebase (aucun client ne peut l'écrire)
+    function isAdmin() {
+      return authenticated()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      allow read: if authenticated() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if authenticated() && (request.auth.uid == uid || isAdmin());
+
+      // Inscription : uniquement son propre profil, toujours avec le rôle "user"
+      allow create: if authenticated()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.role == 'user'
+        && request.resource.data.actif == true;
+
+      // Seuls ces champs sont modifiables (jamais role, actif, uid, email)
+      allow update: if authenticated()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['nom', 'photoURL', 'updatedAt']);
+
+      allow delete: if false;
+
+      match /favoris/{radioId} {
+        allow read, delete: if authenticated() && request.auth.uid == uid;
+        // Ajout uniquement d'une radio existante et active, avec radioId cohérent
+        allow create: if authenticated()
+          && request.auth.uid == uid
+          && request.resource.data.radioId == radioId
+          && exists(/databases/$(database)/documents/radios/$(radioId))
+          && get(/databases/$(database)/documents/radios/$(radioId)).data.actif == true;
+        allow update: if false;
+      }
+
+      match /devices/{deviceId} {
+        allow read, write: if authenticated() && request.auth.uid == uid;
+      }
+
+      match /notificationReads/{notificationId} {
+        allow read, write: if authenticated() && request.auth.uid == uid;
+      }
+    }
+
+    match /radios/{radioId} {
+      allow read: if resource.data.actif == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if authenticated();
+      allow write: if isAdmin();
+    }
+  }
+}
