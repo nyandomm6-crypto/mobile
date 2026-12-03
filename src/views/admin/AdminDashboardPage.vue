@@ -22,9 +22,10 @@
       </ion-grid>
       <p v-if="error" class="error-text">{{ error }}</p>
       <ion-button expand="block" router-link="/admin/radios/new"><ion-icon slot="start" :icon="add" /> Ajouter une radio</ion-button>
+      <ion-button expand="block" fill="outline" router-link="/admin/import"><ion-icon slot="start" :icon="cloudDownloadOutline" /> Importer des radios</ion-button>
       <ion-button expand="block" fill="outline" router-link="/admin/radios">Gérer les radios</ion-button>
-      <!-- <ion-button expand="block" fill="outline" color="medium" @click="seed">Créer les catégories par défaut</ion-button>
-      <p v-if="info" style="text-align: center; color: var(--ion-color-success)">{{ info }}</p> -->
+      <ion-button expand="block" fill="outline" color="medium" @click="seed">Créer les catégories par défaut</ion-button>
+      <p v-if="info" style="text-align: center; color: var(--ion-color-success)">{{ info }}</p>
       <ion-button expand="block" fill="clear" router-link="/tabs/home">Voir l’application côté utilisateur</ion-button>
     </ion-content>
   </ion-page>
@@ -33,7 +34,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonGrid, IonRow, IonCol, IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonRefresher, IonRefresherContent, onIonViewWillEnter } from '@ionic/vue';
-import { add, personCircleOutline } from 'ionicons/icons';
+import { add, cloudDownloadOutline, personCircleOutline } from 'ionicons/icons';
 import { useRadio } from '@/composables/useRadio';
 import { radioService } from '@/services/radio.service';
 import { apiError } from '@/services/api.service';

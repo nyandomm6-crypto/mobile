@@ -23,9 +23,23 @@
         </ion-list>
 
         <div class="ion-padding-top">
-          <p style="margin: 0 0 8px; color: var(--ion-color-medium)">Logo / image {{ isEdit ? '' : '*' }} (JPG, PNG, WebP — 2 Mo max)</p>
-          <img v-if="preview" :src="preview" alt="Aperçu" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px; display: block; margin-bottom: 8px" />
+          <p style="margin: 0 0 8px; color: var(--ion-color-medium)">
+            Image {{ isEdit ? '' : '*' }} : collez une URL, ou choisissez un fichier (JPG, PNG, WebP — 2 Mo max).
+          </p>
+          <ion-item lines="none">
+            <ion-input
+              v-model="form.imageUrl"
+              label="URL de l'image"
+              label-placement="stacked"
+              placeholder="https://exemple.com/logo.png"
+              @ionInput="onUrlInput"
+            />
+          </ion-item>
+          <img v-if="preview" :src="preview" alt="Aperçu" style="width: 140px; height: 140px; object-fit: cover; border-radius: 12px; display: block; margin: 8px 0" />
           <input type="file" accept="image/png,image/jpeg,image/webp" @change="onFile" />
+          <p style="margin: 6px 0 0; font-size: 0.78rem; color: var(--ion-color-medium)">
+            Si un fichier est choisi, il remplace l’URL.
+          </p>
         </div>
 
         <p v-if="error" class="error-text" style="margin-left: 0">{{ error }}</p>
@@ -103,6 +117,11 @@ function onFile(ev: Event) {
   preview.value = URL.createObjectURL(f);
 }
 
+/** Aperçu immédiat quand on colle une URL (sans fichier sélectionné). */
+function onUrlInput() {
+  if (!file.value) preview.value = form.imageUrl.trim();
+}
+
 function isHttpUrl(v: string) {
   try {
     const u = new URL(v);
@@ -118,15 +137,25 @@ async function submit() {
   if (!isHttpUrl(form.streamUrl.trim())) return void (error.value = 'L’URL du flux est invalide (http:// ou https://).');
   if (!form.categorieId) return void (error.value = 'Choisissez une catégorie.');
   if (!form.pays.trim()) return void (error.value = 'Le pays est obligatoire.');
-  if (!isEdit.value && !file.value) return void (error.value = 'Sélectionnez une image.');
+  const imageUrl = form.imageUrl.trim();
+  // Une image est requise sous forme d'URL valide, de fichier, ou déjà présente (édition).
+  if (!file.value && !isHttpUrl(imageUrl) && !form.imagePath) {
+    return void (error.value = 'Ajoutez une image : collez une URL valide ou choisissez un fichier.');
+  }
 
   saving.value = true;
   try {
-    let { imageUrl, imagePath } = form;
-    if (file.value) ({ imageUrl, imagePath } = await radioService.uploadLogo(file.value));
+    let finalImageUrl = imageUrl;
+    let finalImagePath = form.imagePath;
+    if (file.value) {
+      const uploaded = await radioService.uploadLogo(file.value);
+      finalImageUrl = uploaded.imageUrl;
+      finalImagePath = uploaded.imagePath;
+    }
     const payload = {
       titre: form.titre.trim(), description: form.description.trim(), streamUrl: form.streamUrl.trim(),
-      categorieId: form.categorieId, pays: form.pays.trim(), actif: form.actif, imageUrl, imagePath,
+      categorieId: form.categorieId, pays: form.pays.trim(), actif: form.actif,
+      imageUrl: finalImageUrl, imagePath: finalImagePath,
     };
     if (isEdit.value) await radioService.update(route.params.id as string, payload);
     else await radioService.create(payload);
