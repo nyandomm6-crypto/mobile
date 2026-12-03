@@ -64,9 +64,9 @@
 
             <!-- IMAGE -->
             <div slot="start" class="thumb">
-              <img
+              <CachedImage
                 v-if="n.imageUrl"
-                :src="n.imageUrl"
+                :url="n.imageUrl"
                 :alt="n.titre"
               />
 
@@ -139,6 +139,7 @@ import {
 } from 'ionicons/icons';
 
 import EmptyState from '@/components/EmptyState.vue';
+import CachedImage from '@/components/CachedImage.vue';
 import { useNotifications } from '@/composables/useNotifications';
 import type { AppNotification } from '@/types/Notification';
 

@@ -1,6 +1,6 @@
 <template>
   <div class="mini" @click="open">
-    <img :src="player.current?.imageUrl" alt="" />
+    <CachedImage :url="player.current?.imageUrl" alt="" />
     <div class="txt">
       <div ref="titleViewport" class="title-viewport">
         <div class="title-track" :class="{ scrolling: titleOverflows }">
@@ -31,6 +31,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router';
 import { IonButton, IonIcon, IonSpinner } from '@ionic/vue';
 import { play, pause, close, playSkipBack, playSkipForward } from 'ionicons/icons';
+import CachedImage from '@/components/CachedImage.vue';
 import { usePlayerStore } from '@/stores/player.store';
 
 const player = usePlayerStore();

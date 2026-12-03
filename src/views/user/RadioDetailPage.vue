@@ -24,10 +24,10 @@
 
       <div v-else-if="radio" class="stage">
 
-        <img
+        <CachedImage
           v-if="radio.imageUrl"
           class="stage-bg"
-          :src="radio.imageUrl"
+          :url="radio.imageUrl"
           alt=""
           aria-hidden="true"
         />
@@ -36,10 +36,10 @@
         <div class="app-wrap detail">
 
           <!-- POCHETTE -->
-          <img
+          <CachedImage
             v-if="radio.imageUrl"
             class="cover"
-            :src="radio.imageUrl"
+            :url="radio.imageUrl"
             :alt="radio.titre"
           />
           <div v-else class="cover cover-fallback" aria-hidden="true">
@@ -79,12 +79,14 @@ import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton,
-  IonButton, IonIcon, IonContent, onIonViewWillEnter,
+  IonButton, IonIcon, IonContent, onIonViewWillEnter, onIonViewWillLeave,
 } from '@ionic/vue';
+import type { Unsubscribe } from 'firebase/firestore';
 import {
   heart, heartOutline, play, radioOutline, locationOutline, musicalNotesOutline,
 } from 'ionicons/icons';
 import LoadingComponent from '@/components/LoadingComponent.vue';
+import CachedImage from '@/components/CachedImage.vue';
 import { radioService } from '@/services/radio.service';
 import { apiError } from '@/services/api.service';
 import { useRadio } from '@/composables/useRadio';
@@ -100,18 +102,34 @@ const { loadFavoris, isFavorite, toggleFavorite } = useFavoris();
 const radio = ref<Radio | null>(null);
 const loading = ref(true);
 const error = ref('');
+let unsubRadio: Unsubscribe | null = null;
 
-onIonViewWillEnter(async () => {
+onIonViewWillEnter(() => {
   loading.value = true;
   error.value = '';
-  try {
-    const id = route.params.id as string;
-    [radio.value] = await Promise.all([radioService.get(id), loadCategories(), loadFavoris()]);
-  } catch (e) {
-    error.value = apiError(e);
-  } finally {
-    loading.value = false;
-  }
+  radio.value = null;
+
+  const id = route.params.id as string;
+  void Promise.all([loadCategories(), loadFavoris()]);
+
+  unsubRadio?.();
+  unsubRadio = radioService.watchRadio(
+    id,
+    (r) => {
+      radio.value = r;
+      loading.value = false;
+      if (!r) error.value = 'Cette radio a été supprimée ou désactivée.';
+    },
+    (e) => {
+      error.value = apiError(e);
+      loading.value = false;
+    },
+  );
+});
+
+onIonViewWillLeave(() => {
+  unsubRadio?.();
+  unsubRadio = null;
 });
 
 const toggleFav = () => radio.value && toggleFavorite(radio.value).catch(console.error);

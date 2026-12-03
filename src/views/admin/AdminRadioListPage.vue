@@ -16,7 +16,7 @@
         <EmptyState v-else-if="!radios.length" message="Aucune radio. Ajoutez la première !" />
         <ion-list v-else class="app-list" lines="none">
           <ion-item v-for="r in radios" :key="r.id" lines="none" class="app-item">
-            <ion-thumbnail slot="start"><img :src="r.imageUrl" :alt="r.titre" /></ion-thumbnail>
+            <ion-thumbnail slot="start"><CachedImage :url="r.imageUrl" :alt="r.titre" /></ion-thumbnail>
             <ion-label>
               <h2>{{ r.titre }}</h2>
               <p>{{ r.pays }} · {{ categoryName(r.categorieId) }}</p>
@@ -41,6 +41,7 @@ import { IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, Io
 import { add, createOutline, trashOutline } from 'ionicons/icons';
 import EmptyState from '@/components/EmptyState.vue';
 import LoadingComponent from '@/components/LoadingComponent.vue';
+import CachedImage from '@/components/CachedImage.vue';
 import { useRadio } from '@/composables/useRadio';
 import { radioService } from '@/services/radio.service';
 import { apiError } from '@/services/api.service';

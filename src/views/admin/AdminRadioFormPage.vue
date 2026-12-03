@@ -25,7 +25,7 @@
 
           <div class="upload">
             <p class="app-muted">Logo / image {{ isEdit ? '' : '*' }} (JPG, PNG, WebP — 2 Mo max)</p>
-            <img v-if="preview" :src="preview" alt="Aperçu" class="upload-preview" />
+            <CachedImage v-if="preview" :url="preview" alt="Aperçu" class="upload-preview" />
             <input type="file" accept="image/png,image/jpeg,image/webp" @change="onFile" />
           </div>
 
@@ -44,6 +44,7 @@ import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonButton, IonContent, IonList, IonItem, IonInput, IonTextarea, IonSelect, IonSelectOption, IonToggle, toastController, onIonViewWillEnter } from '@ionic/vue';
 import LoadingComponent from '@/components/LoadingComponent.vue';
+import CachedImage from '@/components/CachedImage.vue';
 import { radioService } from '@/services/radio.service';
 import { validateImage } from '@/services/storage.service';
 import { apiError } from '@/services/api.service';
@@ -65,6 +66,7 @@ const form = reactive({
 });
 
 function reset() {
+  if (preview.value.startsWith('blob:')) URL.revokeObjectURL(preview.value);
   Object.assign(form, { titre: '', description: '', streamUrl: '', categorieId: '', pays: '', actif: true, imageUrl: '', imagePath: '' });
   file.value = null;
   preview.value = '';
@@ -77,7 +79,7 @@ onIonViewWillEnter(async () => {
   try {
     await loadCategories();
     if (isEdit.value) {
-      const r = await radioService.get(route.params.id as string);
+      const r = await radioService.get(route.params.id as string, { fresh: true });
       Object.assign(form, {
         titre: r.titre, description: r.description ?? '', streamUrl: r.streamUrl, categorieId: r.categorieId,
         pays: r.pays, actif: r.actif, imageUrl: r.imageUrl, imagePath: r.imagePath,
@@ -102,6 +104,7 @@ function onFile(ev: Event) {
   }
   error.value = '';
   file.value = f;
+  if (preview.value.startsWith('blob:')) URL.revokeObjectURL(preview.value);
   preview.value = URL.createObjectURL(f);
 }
 

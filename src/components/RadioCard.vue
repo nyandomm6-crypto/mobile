@@ -1,6 +1,6 @@
 <template>
   <ion-item button :detail="false" lines="none" class="app-item" @click="emit('select', radio)">
-    <ion-thumbnail slot="start"><img :src="radio.imageUrl" :alt="radio.titre" /></ion-thumbnail>
+    <ion-thumbnail slot="start"><CachedImage :url="radio.imageUrl" :alt="radio.titre" /></ion-thumbnail>
     <ion-label>
       <h2>{{ radio.titre }}</h2>
       <p>{{ radio.pays }}<span v-if="categoryName"> · {{ categoryName }}</span></p>
@@ -22,6 +22,7 @@
 <script setup lang="ts">
 import { IonItem, IonThumbnail, IonLabel, IonButton, IonIcon } from '@ionic/vue';
 import { heart, heartOutline } from 'ionicons/icons';
+import CachedImage from '@/components/CachedImage.vue';
 import type { Radio } from '@/types/Radio';
 
 withDefaults(defineProps<{ radio: Radio; favorite?: boolean; showFavorite?: boolean; categoryName?: string }>(), {

@@ -1,7 +1,9 @@
 import {
-  collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, addDoc,
+  collection, deleteDoc, doc, getDoc, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, addDoc,
+  type Unsubscribe,
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
+import { getDocCacheFirst, getDocsCacheFirst } from './firestore-cache';
 import { useAuthStore } from '@/stores/auth.store';
 import type { Categorie, Radio, RadioInput } from '@/types/Radio';
 
@@ -32,24 +34,85 @@ const DEFAULT_CATEGORIES = [
   ['religion', 'Religion'], ['education', 'Éducation'], ['divertissement', 'Divertissement'],
 ];
 
+const sortRadios = (items: Radio[]) =>
+  items.sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
+
 export const radioService = {
+  /**
+   * Écoute en temps réel la collection des radios.
+   * Firestore affiche d'abord le cache local, puis synchronise uniquement les
+   * changements : ajout, modification et suppression faite par l'admin.
+   */
+  watchRadios(
+    isAdmin: boolean,
+    onData: (radios: Radio[], fromCache: boolean) => void,
+    onError?: (e: unknown) => void,
+  ): Unsubscribe {
+    // Les règles Firestore exigent le filtre actif == true pour un utilisateur normal
+    const source = isAdmin
+      ? collection(db, 'radios')
+      : query(collection(db, 'radios'), where('actif', '==', true));
+
+    return onSnapshot(
+      source,
+      (snap) => onData(
+        sortRadios(snap.docs.map((d) => toRadio(d.id, d.data()))),
+        snap.metadata.fromCache,
+      ),
+      (e) => onError?.(e),
+    );
+  },
+
+  /** Écoute une radio précise : mise à jour et suppression en direct. */
+  watchRadio(id: string, onData: (radio: Radio | null) => void, onError?: (e: unknown) => void): Unsubscribe {
+    const isAdmin = useAuthStore().isAdmin;
+    return onSnapshot(
+      doc(db, 'radios', id),
+      (snap) => {
+        if (!snap.exists() || (!isAdmin && snap.data().actif !== true)) {
+          onData(null);
+          return;
+        }
+        onData(toRadio(snap.id, snap.data()));
+      },
+      (e) => onError?.(e),
+    );
+  },
+
+  watchCategories(onData: (categories: Categorie[]) => void, onError?: (e: unknown) => void): Unsubscribe {
+    return onSnapshot(
+      collection(db, 'categories'),
+      (snap) => {
+        onData(
+          snap.docs
+            .map((d) => ({ id: d.id, ...(d.data() as { nom: string; description?: string; actif?: boolean }) }))
+            .filter((c) => c.actif !== false)
+            .sort((a, b) => a.nom.localeCompare(b.nom)),
+        );
+      },
+      (e) => onError?.(e),
+    );
+  },
+
   async list(): Promise<Radio[]> {
     const isAdmin = useAuthStore().isAdmin;
     // Les règles Firestore exigent le filtre actif == true pour un utilisateur normal
     const q = isAdmin ? collection(db, 'radios') : query(collection(db, 'radios'), where('actif', '==', true));
-    const snap = await getDocs(q);
-    return snap.docs
-      .map((d) => toRadio(d.id, d.data()))
-      .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
+    const snap = await getDocsCacheFirst(q);
+    return sortRadios(snap.docs.map((d) => toRadio(d.id, d.data())));
   },
 
   async listActive(): Promise<Radio[]> {
     return (await this.list()).filter((radio) => radio.actif === true);
   },
 
-  async get(id: string): Promise<Radio> {
+  async get(id: string, options?: { fresh?: boolean }): Promise<Radio> {
     const isAdmin = useAuthStore().isAdmin;
-    const snap = await getDoc(doc(db, 'radios', id)).catch(() => null);
+    const ref = doc(db, 'radios', id);
+    // Cache d'abord (économie de données) ; lecture serveur forcée pour l'édition admin.
+    const snap = options?.fresh
+      ? await getDoc(ref).catch(() => null)
+      : await getDocCacheFirst(ref).catch(() => null);
     if (!snap || !snap.exists() || (!isAdmin && snap.data().actif !== true)) throw new Error('Radio introuvable.');
     return toRadio(snap.id, snap.data());
   },
@@ -74,6 +137,7 @@ export const radioService = {
 
   async update(id: string, input: Partial<RadioInput>): Promise<Radio> {
     const ref = doc(db, 'radios', id);
+    // Écriture admin : lecture serveur pour connaître l'ancienne image avec certitude.
     const before = await getDoc(ref);
     if (!before.exists()) throw new Error('Radio introuvable.');
     await updateDoc(ref, { ...input, updatedAt: serverTimestamp() });
@@ -86,15 +150,16 @@ export const radioService = {
 
   async remove(id: string): Promise<void> {
     const ref = doc(db, 'radios', id);
+    // Écriture admin : lecture serveur pour connaître le chemin de l'image.
     const snap = await getDoc(ref);
     const imagePath = snap.data()?.imagePath as string | undefined;
     await deleteDoc(ref);
     if (imagePath) storageCall({ action: 'delete', path: imagePath }).catch((e) => console.warn('image non supprimée', e));
-    // Les favoris orphelins sont ignorés à l'affichage (voir favoris.service).
+    // Les favoris orphelins sont ignorés à l'affichage (voir useFavoris).
   },
 
   async categories(): Promise<Categorie[]> {
-    const snap = await getDocs(collection(db, 'categories'));
+    const snap = await getDocsCacheFirst(collection(db, 'categories'));
     return snap.docs
       .map((d) => ({ id: d.id, ...(d.data() as { nom: string; description?: string; actif?: boolean }) }))
       .filter((c) => c.actif !== false)

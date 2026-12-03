@@ -1,13 +1,37 @@
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { toastController } from '@ionic/vue';
-import { collection, deleteDoc, doc, getDocs, limit, orderBy, query, serverTimestamp, setDoc } from 'firebase/firestore';
+import {
+  collection, deleteDoc, doc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, type Unsubscribe,
+} from 'firebase/firestore';
 import { auth, db } from './firebase';
 import type { AppNotification } from '@/types/Notification';
 
 let listenersAdded = false;
 let currentUid: string | null = null;
 let currentToken: string | null = null;
+
+interface RawNotification {
+  titre?: string;
+  message?: string;
+  radioId?: string;
+  imageUrl?: string;
+  createdAt?: { toDate?: () => Date };
+  actif?: boolean;
+}
+
+function toAppNotification(id: string, data: RawNotification, readIds: Set<string>): AppNotification | null {
+  if (data.actif === false) return null;
+  return {
+    id,
+    titre: data.titre ?? '',
+    message: data.message ?? '',
+    radioId: data.radioId,
+    imageUrl: data.imageUrl,
+    createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : undefined,
+    read: readIds.has(id),
+  };
+}
 
 async function saveToken(token: string) {
   if (!currentUid) return;
@@ -62,25 +86,43 @@ export async function unregisterDevice() {
 }
 
 export const notificationService = {
-  async list(): Promise<AppNotification[]> {
-    const uid = auth.currentUser!.uid;
-    const [notifs, reads] = await Promise.all([
-      getDocs(query(collection(db, 'notifications'), orderBy('createdAt', 'desc'), limit(50))),
-      getDocs(collection(db, 'users', uid, 'notificationReads')),
-    ]);
-    const readIds = new Set(reads.docs.map((d) => d.id));
-    return notifs.docs
-      .filter((d) => d.data().actif !== false)
-      .map((d) => {
-        const x = d.data();
-        return {
-          id: d.id, titre: x.titre, message: x.message,
-          radioId: x.radioId ?? undefined, imageUrl: x.imageUrl ?? undefined,
-          createdAt: x.createdAt?.toDate ? x.createdAt.toDate().toISOString() : undefined,
-          read: readIds.has(d.id),
-        };
-      });
+  /** Écoute les notifications (cache local + synchronisation temps réel). */
+  watch(uid: string, onData: (items: AppNotification[]) => void, onError?: (e: unknown) => void): Unsubscribe {
+    let raw: Array<{ id: string; data: RawNotification }> = [];
+    let readIds = new Set<string>();
+
+    const emit = () => {
+      onData(
+        raw
+          .map(({ id, data }) => toAppNotification(id, data, readIds))
+          .filter((n): n is AppNotification => n !== null),
+      );
+    };
+
+    const unsubNotifs = onSnapshot(
+      query(collection(db, 'notifications'), orderBy('createdAt', 'desc'), limit(50)),
+      (snap) => {
+        raw = snap.docs.map((d) => ({ id: d.id, data: d.data() as RawNotification }));
+        emit();
+      },
+      (e) => onError?.(e),
+    );
+
+    const unsubReads = onSnapshot(
+      collection(db, 'users', uid, 'notificationReads'),
+      (snap) => {
+        readIds = new Set(snap.docs.map((d) => d.id));
+        emit();
+      },
+      (e) => onError?.(e),
+    );
+
+    return () => {
+      unsubNotifs();
+      unsubReads();
+    };
   },
+
   async markRead(id: string): Promise<void> {
     await setDoc(doc(db, 'users', auth.currentUser!.uid, 'notificationReads', id), { readAt: serverTimestamp() });
   },

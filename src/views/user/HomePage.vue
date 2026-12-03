@@ -35,10 +35,10 @@
 
           <!-- À LA UNE -->
           <button v-if="featured" type="button" class="hero" @click="open(featured)">
-            <img
+            <CachedImage
               v-if="featured.imageUrl"
               class="hero-img"
-              :src="featured.imageUrl"
+              :url="featured.imageUrl"
               alt=""
               aria-hidden="true"
             />
@@ -89,6 +89,7 @@ import {
 } from '@ionic/vue';
 import { play, settingsOutline } from 'ionicons/icons';
 import RadioCard from '@/components/RadioCard.vue';
+import CachedImage from '@/components/CachedImage.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import LoadingComponent from '@/components/LoadingComponent.vue';
 import { useRadio } from '@/composables/useRadio';

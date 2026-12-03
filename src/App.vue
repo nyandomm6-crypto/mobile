@@ -13,6 +13,9 @@ import MiniPlayer from '@/components/MiniPlayer.vue';
 import { useAuthStore } from '@/stores/auth.store';
 import { usePlayerStore } from '@/stores/player.store';
 import { initPush } from '@/services/notification.service';
+import { resetRadio, useRadio } from '@/composables/useRadio';
+import { useFavoris } from '@/composables/useFavoris';
+import { useNotifications } from '@/composables/useNotifications';
 
 const route = useRoute();
 const router = useRouter();
@@ -21,11 +24,23 @@ const player = usePlayerStore();
 
 const showMini = computed(() => !!player.current && route.path.startsWith('/tabs'));
 
-// Enregistre l'appareil pour les notifications push dès qu'un utilisateur est connecté
+const { resetFavoris } = useFavoris();
+const { resetNotifications } = useNotifications();
+const { loadRadios } = useRadio();
+
+// Change d'utilisateur : on repart des données du bon compte.
+// Un écouteur global garde le cache des radios synchronisé (y compris les
+// suppressions faites par l'admin), même quand on n'est pas sur une liste.
 watch(
   () => auth.user?.uid,
   (uid) => {
-    if (uid) initPush(uid, (radioId) => router.push(`/radio/${radioId}`)).catch(console.error);
+    resetRadio();
+    resetFavoris();
+    resetNotifications();
+    if (uid) {
+      void loadRadios();
+      initPush(uid, (radioId) => router.push(`/radio/${radioId}`)).catch(console.error);
+    }
   },
   { immediate: true },
 );

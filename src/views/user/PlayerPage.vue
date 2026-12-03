@@ -17,10 +17,10 @@
     <ion-content class="app-content" :scroll-y="false">
       <div v-if="player.current" class="stage">
 
-        <img
+        <CachedImage
           v-if="player.current.imageUrl"
           class="stage-bg"
-          :src="player.current.imageUrl"
+          :url="player.current.imageUrl"
           alt=""
           aria-hidden="true"
         />
@@ -29,10 +29,10 @@
         <div class="app-wrap player">
 
           <!-- POCHETTE -->
-          <img
+          <CachedImage
             v-if="player.current.imageUrl"
             class="cover"
-            :src="player.current.imageUrl"
+            :url="player.current.imageUrl"
             :alt="player.current.titre"
           />
           <div v-else class="cover cover-fallback" aria-hidden="true">
@@ -114,6 +114,7 @@ import {
   ellipsisHorizontal, radioOutline, volumeLowOutline, volumeHighOutline,
 } from 'ionicons/icons';
 import LoadingComponent from '@/components/LoadingComponent.vue';
+import CachedImage from '@/components/CachedImage.vue';
 import { radioService } from '@/services/radio.service';
 import { apiError } from '@/services/api.service';
 import { usePlayerStore } from '@/stores/player.store';
@@ -140,7 +141,7 @@ onIonViewWillEnter(async () => {
   loading.value = true;
   loadError.value = '';
   try {
-    const radio = await radioService.get(id);
+    const radio = await radioService.get(id, { fresh: true });
     await player.play(radio);
   } catch (e) {
     loadError.value = apiError(e);

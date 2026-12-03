@@ -43,8 +43,8 @@ import type { Radio } from '@/types/Radio';
 
 const router = useRouter();
 const { favorites, loadFavoris, toggleFavorite } = useFavoris();
-const { categoryName, loadCategories } = useRadio();
+const { categoryName, loadRadios, loadCategories } = useRadio();
 const open = (r: Radio) => router.push(`/radio/${r.id}`);
 const toggle = (r: Radio) => toggleFavorite(r).catch(console.error);
-onIonViewWillEnter(() => Promise.all([loadFavoris(), loadCategories()]));
+onIonViewWillEnter(() => Promise.all([loadRadios(), loadFavoris(), loadCategories()]));
 </script>
