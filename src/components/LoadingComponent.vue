@@ -5,3 +5,9 @@
 <script setup lang="ts">
 import { IonSpinner } from '@ionic/vue';
 </script>
+
+<style scoped>
+ion-spinner {
+  color: var(--app-accent);
+}
+</style>

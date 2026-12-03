@@ -1,6 +1,11 @@
 <template>
   <ion-page>
-    <ion-content><ProfileForm /></ion-content>
+    <ion-header class="ion-no-border app-header">
+      <ion-toolbar>
+        <ion-title>Profil</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="app-content"><ProfileForm /></ion-content>
   </ion-page>
 </template>
 

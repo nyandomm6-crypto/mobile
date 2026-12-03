@@ -54,7 +54,7 @@ export const radioService = {
     return toRadio(snap.id, snap.data());
   },
 
-  async create(input: RadioInput, options: { notify?: boolean } = {}): Promise<Radio> {
+  async create(input: RadioInput): Promise<Radio> {
     const ref = doc(collection(db, 'radios'));
     const data = {
       ...input, description: input.description ?? '', id: ref.id,
@@ -62,8 +62,7 @@ export const radioService = {
     };
     await setDoc(ref, data);
     // Historique de notifications dans l'application (le push se fait depuis la console Firebase, voir README)
-    // `notify: false` évite de générer une notification par radio lors d'un import groupé.
-    if (input.actif && options.notify !== false) {
+    if (input.actif) {
       await addDoc(collection(db, 'notifications'), {
         titre: 'Nouvelle radio disponible !',
         message: `Découvrez ${input.titre}. Écoutez-la dès maintenant sur Radio Live.`,

@@ -1,15 +1,10 @@
 <template>
   <ion-page>
-    <ion-header class="ion-no-border search-header">
-      <ion-toolbar class="search-toolbar title-toolbar">
-        <ion-title>
-          <span class="brand">
-            <span class="brand-dot" aria-hidden="true"></span>
-            Recherche
-          </span>
-        </ion-title>
+    <ion-header class="ion-no-border app-header">
+      <ion-toolbar>
+        <ion-title>Recherche</ion-title>
       </ion-toolbar>
-      <ion-toolbar class="search-toolbar bar-toolbar">
+      <ion-toolbar>
         <ion-searchbar
           v-model="query"
           class="search-input"
@@ -21,17 +16,17 @@
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="search-content">
-      <div class="search-wrap">
+    <ion-content class="app-content">
+      <div class="app-wrap">
 
-        <p v-if="results.length" class="result-count">
+        <p v-if="results.length" class="app-count">
           {{ results.length }} {{ results.length > 1 ? 'radios' : 'radio' }}
           <template v-if="query.trim()">pour « {{ query.trim() }} »</template>
         </p>
 
         <EmptyState v-if="!results.length" message="Aucune radio trouvée." />
 
-        <ion-list v-else class="radio-list" lines="none">
+        <ion-list v-else class="app-list" lines="none">
           <RadioCard
             v-for="r in results" :key="r.id" :radio="r"
             :favorite="isFavorite(r.id)" :category-name="categoryName(r.categorieId)"
@@ -74,97 +69,17 @@ onIonViewWillEnter(() => Promise.all([loadRadios(), loadCategories(), loadFavori
 </script>
 
 <style scoped>
-/* ============ THÈME ============ */
-.search-header,
-.search-toolbar,
-.search-content {
-  --green: #1ed760;
-  --muted: #aaa;
-}
-
-/* ============ BARRES DU HAUT ============ */
-.search-toolbar {
-  --background: #121212;
-  --color: #fff;
-  --border-width: 0;
-}
-
-.title-toolbar {
-  padding-top: env(safe-area-inset-top);
-}
-
-.bar-toolbar {
-  --min-height: 0;
-  padding-bottom: 6px;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 1.1rem;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-}
-
-.brand-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 12px var(--green);
-}
-
-/* Barre de recherche : pilule sombre, accent vert */
 .search-input {
-  --background: #2a2a2a;
-  --color: #fff;
-  --placeholder-color: #8a8a8a;
+  --background: var(--app-surface);
+  --color: var(--app-text);
+  --placeholder-color: var(--app-text-3);
   --placeholder-opacity: 1;
-  --icon-color: #aaa;
-  --clear-button-color: #aaa;
-  --border-radius: 999px;
+  --icon-color: var(--app-text-2);
+  --clear-button-color: var(--app-text-2);
+  --border-radius: var(--radius-pill);
   --box-shadow: none;
-  padding: 4px 14px;
-}
-
-/* ============ PAGE ============ */
-.search-content {
-  --background: #121212;
-  color: #fff;
-}
-
-.search-wrap {
-  max-width: 640px;
-  margin: 0 auto;
-  padding:
-    4px
-    max(18px, env(safe-area-inset-right))
-    24px
-    max(18px, env(safe-area-inset-left));
-  box-sizing: border-box;
-}
-
-.result-count {
-  margin: 6px 2px 8px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.radio-list {
-  padding: 0;
-  background: transparent;
-  --background: transparent;
-}
-
-/* ============ TABLETTE / DESKTOP ============ */
-@media (min-width: 768px) {
-  .search-wrap {
-    padding-top: 12px;
-  }
+  padding: 0 var(--sp-2);
+  height: var(--btn-h);
+  font-size: var(--fs-md);
 }
 </style>

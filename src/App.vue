@@ -1,5 +1,5 @@
 <template>
-  <ion-app>
+  <ion-app :class="{ 'has-mini-player': showMini }">
     <ion-router-outlet />
     <MiniPlayer v-if="showMini" />
   </ion-app>

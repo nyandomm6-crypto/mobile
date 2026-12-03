@@ -73,15 +73,63 @@ const open = () => player.current && router.push(`/player/${player.current.id}`)
 
 <style scoped>
 .mini {
-  position: fixed; left: 8px; right: 8px;
-  bottom: calc(56px + var(--ion-safe-area-bottom, 0px) + 8px);
-  z-index: 1000; display: flex; align-items: center; gap: 8px; padding: 6px 8px;
-  border-radius: 12px; background: var(--ion-item-background, var(--ion-background-color));
-  color: var(--ion-text-color);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  position: fixed;
+  left: var(--sp-2);
+  right: var(--sp-2);
+  bottom: calc(56px + var(--ion-safe-area-bottom, 0px) + var(--sp-2));
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-2);
+  border-radius: var(--radius);
+  background: var(--app-surface-2);
+  color: var(--app-text);
+  font-size: var(--fs-md);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
-img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
-.txt { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+img {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  margin-right: var(--sp-2);
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+ion-button {
+  --color: var(--app-text);
+  --padding-start: 0;
+  --padding-end: 0;
+  width: var(--icon-btn);
+  height: var(--icon-btn);
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+ion-button ion-icon {
+  font-size: 24px;
+}
+
+.txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.txt strong {
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+.txt small {
+  font-size: var(--fs-xs);
+  color: var(--app-text-2);
+}
+
 .title-viewport { width: 100%; min-width: 0; overflow: hidden; white-space: nowrap; }
 .title-track { display: flex; width: max-content; }
 .title-track strong { flex: none; margin-right: 32px; white-space: nowrap; }

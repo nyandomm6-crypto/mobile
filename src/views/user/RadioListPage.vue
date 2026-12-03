@@ -1,41 +1,39 @@
 <template>
   <ion-page>
-    <ion-header class="ion-no-border all-header">
-      <ion-toolbar class="all-toolbar title-toolbar">
+    <ion-header class="ion-no-border app-header">
+      <ion-toolbar>
         <ion-buttons slot="start">
           <ion-back-button default-href="/tabs/home" text="" />
         </ion-buttons>
-        <ion-title>
-          <span class="toolbar-kicker">TOUTES LES RADIOS</span>
-        </ion-title>
+        <ion-title>Toutes les radios</ion-title>
       </ion-toolbar>
 
-      <ion-toolbar class="all-toolbar chips-toolbar">
+      <ion-toolbar>
         <ion-segment v-model="cat" scrollable class="chips" mode="md">
-          <ion-segment-button value="" class="chip">
+          <ion-segment-button value="" class="seg">
             <ion-label>Toutes</ion-label>
           </ion-segment-button>
-          <ion-segment-button v-for="c in categories" :key="c.id" :value="c.id" class="chip">
+          <ion-segment-button v-for="c in categories" :key="c.id" :value="c.id" class="seg">
             <ion-label>{{ c.nom }}</ion-label>
           </ion-segment-button>
         </ion-segment>
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="all-content">
-      <div class="all-wrap">
+    <ion-content class="app-content">
+      <div class="app-wrap">
 
         <LoadingComponent v-if="loading && !radios.length" />
         <p v-else-if="error" class="error-text">{{ error }}</p>
         <EmptyState v-else-if="!filtered.length" message="Aucune radio dans cette catégorie." />
 
         <template v-else>
-          <p class="result-count">
+          <p class="app-count">
             {{ filtered.length }} {{ filtered.length > 1 ? 'radios' : 'radio' }}
             <template v-if="cat">· {{ categoryName(cat) }}</template>
           </p>
 
-          <ion-list class="radio-list" lines="none">
+          <ion-list class="app-list" lines="none">
             <RadioCard
               v-for="r in filtered" :key="r.id" :radio="r"
               :favorite="isFavorite(r.id)" :category-name="categoryName(r.categorieId)"
@@ -72,129 +70,39 @@ onIonViewWillEnter(() => Promise.all([loadRadios(), loadCategories(), loadFavori
 </script>
 
 <style scoped>
-/* ============ THÈME ============ */
-.all-header,
-.all-toolbar,
-.all-content {
-  --green: #1ed760;
-  --muted: #aaa;
-}
-
-/* ============ BARRES DU HAUT ============ */
-.all-toolbar {
-  --background: #121212;
-  --color: #fff;
-  --border-width: 0;
-}
-
-.title-toolbar {
-  --min-height: 52px;
-  padding-top: env(safe-area-inset-top);
-}
-
-.title-toolbar ion-back-button {
-  --color: #fff;
-  --icon-font-size: 24px;
-}
-
-.title-toolbar ion-title {
-  padding: 0;
-  text-align: center;
-}
-
-.toolbar-kicker {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: var(--muted);
-}
-
-.chips-toolbar {
-  --min-height: 0;
-  padding: 2px 0 8px;
-}
-
-/* ============ FILTRES EN PASTILLES ============ */
+/* Filtres : pastilles de même hauteur que les champs compacts */
 .chips {
   --background: transparent;
   min-height: 0;
-  padding: 0 max(14px, env(safe-area-inset-left));
-  gap: 8px;
+  padding: 0 var(--sp-2);
+  gap: var(--sp-2);
 }
 
-.chip {
-  --background: #2a2a2a;
-  --background-checked: #fff;
-  --background-hover: #333;
-  --color: #ddd;
-  --color-checked: #000;
-  --color-focused: #fff;
+.seg {
+  --background: var(--app-surface-2);
+  --background-checked: var(--app-text);
+  --background-hover: var(--app-surface-2);
+  --color: var(--app-text);
+  --color-checked: var(--app-accent-contrast);
+  --color-focused: var(--app-text);
   --indicator-height: 0;
   --indicator-color: transparent;
-  --border-radius: 999px;
-  --padding-start: 16px;
-  --padding-end: 16px;
+  --border-radius: var(--radius-pill);
+  --padding-start: var(--sp-4);
+  --padding-end: var(--sp-4);
   --padding-top: 0;
   --padding-bottom: 0;
-
   min-width: 0;
-  min-height: 36px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-transform: none;
-  letter-spacing: 0;
+  min-height: 40px;
   flex: 0 0 auto;
-}
-
-.chip ion-label {
-  margin: 0;
-}
-
-/* ============ PAGE ============ */
-.all-content {
-  --background: #121212;
-  color: #fff;
-}
-
-.all-wrap {
-  max-width: 640px;
-  margin: 0 auto;
-  padding:
-    4px
-    max(18px, env(safe-area-inset-right))
-    24px
-    max(18px, env(safe-area-inset-left));
-  box-sizing: border-box;
-}
-
-.result-count {
-  margin: 8px 2px;
-  font-size: 0.85rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
   font-weight: 600;
-  color: var(--muted);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-.radio-list {
-  padding: 0;
-  background: transparent;
-  --background: transparent;
-}
-
-.error-text {
-  padding: 24px;
-  color: #ff6b6b;
-  text-align: center;
-}
-
-/* ============ TABLETTE / DESKTOP ============ */
-@media (min-width: 768px) {
-  .all-wrap {
-    padding-top: 12px;
-  }
-
-  .chips {
-    justify-content: center;
-  }
+.seg ion-label {
+  margin: 0;
 }
 </style>

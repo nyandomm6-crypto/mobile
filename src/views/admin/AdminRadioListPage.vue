@@ -1,34 +1,36 @@
 <template>
   <ion-page>
-    <ion-header>
+    <ion-header class="ion-no-border app-header">
       <ion-toolbar>
-        <ion-buttons slot="start"><ion-back-button default-href="/admin" /></ion-buttons>
+        <ion-buttons slot="start"><ion-back-button default-href="/admin" text="" /></ion-buttons>
         <ion-title>Radios</ion-title>
         <ion-buttons slot="end">
-          <ion-button router-link="/admin/radios/new"><ion-icon slot="icon-only" :icon="add" /></ion-button>
+          <ion-button aria-label="Ajouter une radio" router-link="/admin/radios/new"><ion-icon slot="icon-only" :icon="add" /></ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
-    <ion-content>
-      <LoadingComponent v-if="loading && !radios.length" />
-      <p v-else-if="error" class="error-text">{{ error }}</p>
-      <EmptyState v-else-if="!radios.length" message="Aucune radio. Ajoutez la première !" />
-      <ion-list v-else>
-        <ion-item v-for="r in radios" :key="r.id" lines="full">
-          <ion-thumbnail slot="start"><img :src="r.imageUrl" :alt="r.titre" /></ion-thumbnail>
-          <ion-label>
-            <h2>{{ r.titre }}</h2>
-            <p>{{ r.pays }} · {{ categoryName(r.categorieId) }}</p>
-            <p><ion-badge :color="r.actif ? 'success' : 'medium'">{{ r.actif ? 'Active' : 'Désactivée' }}</ion-badge></p>
-          </ion-label>
-          <ion-button slot="end" fill="clear" @click="router.push(`/admin/radios/${r.id}/edit`)">
-            <ion-icon slot="icon-only" :icon="createOutline" />
-          </ion-button>
-          <ion-button slot="end" fill="clear" color="danger" @click="confirmDelete(r)">
-            <ion-icon slot="icon-only" :icon="trashOutline" />
-          </ion-button>
-        </ion-item>
-      </ion-list>
+    <ion-content class="app-content">
+      <div class="app-wrap">
+        <LoadingComponent v-if="loading && !radios.length" />
+        <p v-else-if="error" class="error-text">{{ error }}</p>
+        <EmptyState v-else-if="!radios.length" message="Aucune radio. Ajoutez la première !" />
+        <ion-list v-else class="app-list" lines="none">
+          <ion-item v-for="r in radios" :key="r.id" lines="none" class="app-item">
+            <ion-thumbnail slot="start"><img :src="r.imageUrl" :alt="r.titre" /></ion-thumbnail>
+            <ion-label>
+              <h2>{{ r.titre }}</h2>
+              <p>{{ r.pays }} · {{ categoryName(r.categorieId) }}</p>
+              <p><ion-badge :color="r.actif ? 'success' : 'medium'">{{ r.actif ? 'Active' : 'Désactivée' }}</ion-badge></p>
+            </ion-label>
+            <ion-button slot="end" fill="clear" class="btn-icon" aria-label="Modifier" @click="router.push(`/admin/radios/${r.id}/edit`)">
+              <ion-icon slot="icon-only" :icon="createOutline" />
+            </ion-button>
+            <ion-button slot="end" fill="clear" class="btn-icon is-danger" aria-label="Supprimer" @click="confirmDelete(r)">
+              <ion-icon slot="icon-only" :icon="trashOutline" />
+            </ion-button>
+          </ion-item>
+        </ion-list>
+      </div>
     </ion-content>
   </ion-page>
 </template>
@@ -72,3 +74,18 @@ async function confirmDelete(r: Radio) {
   await alert.present();
 }
 </script>
+
+<style scoped>
+ion-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+ion-badge {
+  padding: 4px var(--sp-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+</style>

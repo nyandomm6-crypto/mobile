@@ -1,12 +1,20 @@
 <template>
-  <ion-item button :detail="false" lines="full" @click="emit('select', radio)">
-    <ion-thumbnail slot="start"><img :src="radio.imageUrl" :alt="radio.titre" @error="onImgError" /></ion-thumbnail>
+  <ion-item button :detail="false" lines="none" class="app-item" @click="emit('select', radio)">
+    <ion-thumbnail slot="start"><img :src="radio.imageUrl" :alt="radio.titre" /></ion-thumbnail>
     <ion-label>
       <h2>{{ radio.titre }}</h2>
       <p>{{ radio.pays }}<span v-if="categoryName"> · {{ categoryName }}</span></p>
     </ion-label>
-    <ion-button v-if="showFavorite" slot="end" fill="clear" @click.stop="emit('toggleFavorite', radio)">
-      <ion-icon slot="icon-only" :icon="favorite ? heart : heartOutline" color="danger" />
+    <ion-button
+      v-if="showFavorite"
+      slot="end"
+      fill="clear"
+      class="btn-icon"
+      :class="{ 'is-accent': favorite }"
+      :aria-label="favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+      @click.stop="emit('toggleFavorite', radio)"
+    >
+      <ion-icon slot="icon-only" :icon="favorite ? heart : heartOutline" />
     </ion-button>
   </ion-item>
 </template>
@@ -22,11 +30,12 @@ withDefaults(defineProps<{ radio: Radio; favorite?: boolean; showFavorite?: bool
   categoryName: '',
 });
 const emit = defineEmits<{ (e: 'select', r: Radio): void; (e: 'toggleFavorite', r: Radio): void }>();
-
-/** Affiche le logo local si l'image distante est cassée (favicon importé, etc.). */
-function onImgError(event: Event) {
-  const img = event.target as HTMLImageElement;
-  img.onerror = null;
-  img.src = '/logo-fallback.svg';
-}
 </script>
+
+<style scoped>
+ion-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+</style>

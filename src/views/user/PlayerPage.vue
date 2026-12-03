@@ -1,14 +1,11 @@
 <template>
   <ion-page>
-    <!-- BARRE DE NAVIGATION + « En écoute » -->
-    <ion-header class="ion-no-border player-header">
-      <ion-toolbar class="player-toolbar">
+    <ion-header class="ion-no-border app-header">
+      <ion-toolbar>
         <ion-buttons slot="start">
           <ion-back-button default-href="/tabs/home" text="" />
         </ion-buttons>
-        <ion-title>
-          <span class="toolbar-kicker">EN ÉCOUTE</span>
-        </ion-title>
+        <ion-title>En écoute</ion-title>
         <ion-buttons slot="end">
           <ion-button aria-label="Plus d'options">
             <ion-icon slot="icon-only" :icon="ellipsisHorizontal" />
@@ -17,32 +14,29 @@
       </ion-toolbar>
     </ion-header>
 
-    <ion-content class="player-content ion-text-center" :scroll-y="false">
-      <div v-if="player.current" class="player-stage">
+    <ion-content class="app-content" :scroll-y="false">
+      <div v-if="player.current" class="stage">
 
-        <!-- Fond flouté -->
         <img
           v-if="player.current.imageUrl"
-          class="player-backdrop"
+          class="stage-bg"
           :src="player.current.imageUrl"
           alt=""
           aria-hidden="true"
         />
-        <div class="backdrop-overlay" aria-hidden="true"></div>
+        <div class="stage-shade" aria-hidden="true"></div>
 
-        <div class="player-layout">
+        <div class="app-wrap player">
 
           <!-- POCHETTE -->
-          <div class="cover-wrap">
-            <img
-              v-if="player.current.imageUrl"
-              class="cover"
-              :src="player.current.imageUrl"
-              :alt="player.current.titre"
-            />
-            <div v-else class="cover cover-fallback" aria-hidden="true">
-              <ion-icon :icon="radioOutline" />
-            </div>
+          <img
+            v-if="player.current.imageUrl"
+            class="cover"
+            :src="player.current.imageUrl"
+            :alt="player.current.titre"
+          />
+          <div v-else class="cover cover-fallback" aria-hidden="true">
+            <ion-icon :icon="radioOutline" />
           </div>
 
           <!-- TITRE + STATUT -->
@@ -56,7 +50,7 @@
           </div>
 
           <!-- VOLUME -->
-          <div class="volume-control">
+          <div class="volume">
             <ion-range
               class="volume-range"
               :value="player.volume"
@@ -69,18 +63,17 @@
               <ion-icon slot="start" :icon="volumeLowOutline" />
               <ion-icon slot="end" :icon="volumeHighOutline" />
             </ion-range>
-            <div class="volume-value">{{ Math.round(player.volume * 100) }} %</div>
+            <span class="app-muted">{{ Math.round(player.volume * 100) }} %</span>
           </div>
 
           <!-- CONTRÔLES -->
-          <div class="transport-controls">
-            <ion-button fill="clear" class="side-button" aria-label="Radio précédente" @click="player.previous()">
+          <div class="transport">
+            <ion-button fill="clear" class="btn-icon" aria-label="Radio précédente" @click="player.previous()">
               <ion-icon slot="icon-only" :icon="playSkipBack" />
             </ion-button>
 
             <ion-button
               class="play-button"
-              shape="round"
               :aria-label="player.isPlaying ? 'Pause' : 'Lecture'"
               @click="player.toggle()"
             >
@@ -88,13 +81,13 @@
               <ion-icon v-else slot="icon-only" :icon="player.isPlaying ? pause : play" />
             </ion-button>
 
-            <ion-button fill="clear" class="side-button" aria-label="Radio suivante" @click="player.next()">
+            <ion-button fill="clear" class="btn-icon" aria-label="Radio suivante" @click="player.next()">
               <ion-icon slot="icon-only" :icon="playSkipForward" />
             </ion-button>
           </div>
 
           <!-- ARRÊTER -->
-          <ion-button fill="outline" shape="round" class="stop-button" @click="stop">
+          <ion-button expand="block" fill="outline" class="btn btn-outline stop" @click="stop">
             <ion-icon slot="start" :icon="stopIcon" />
             Arrêter
           </ion-button>
@@ -163,369 +156,199 @@ function stop() {
 </script>
 
 <style scoped>
-/* ============ THÈME (identique au lecteur de musique) ============ */
-.player-content,
-.player-header,
-.player-toolbar {
-  --green: #1ed760;
-  --muted: #aaa;
-}
-
-/* ============ BARRE DU HAUT ============ */
-.player-toolbar {
-  --background: #121212;
-  --color: #fff;
-  --border-width: 0;
-  --min-height: 52px;
-  padding-top: env(safe-area-inset-top);
-}
-
-.player-toolbar ion-back-button {
-  --color: #fff;
-  --icon-font-size: 24px;
-}
-
-.player-toolbar ion-button {
-  --color: #fff;
-}
-
-.player-toolbar ion-title {
-  padding: 0;
-  text-align: center;
-}
-
-.toolbar-kicker {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: var(--muted);
-}
-
-/* ============ PAGE ============ */
-.player-content {
-  --background: #121212;
-  --padding-top: 0;
-  --padding-bottom: 0;
-  color: #fff;
-}
-
-.player-stage {
-  position: relative;
-  width: 100%;
+.stage {
   height: 100%;
-  overflow: hidden;
-  isolation: isolate;
-  background: #121212;
 }
 
-.player-backdrop,
-.backdrop-overlay {
-  position: absolute;
-  inset: -24px;
-  width: calc(100% + 48px);
-  height: calc(100% + 48px);
-}
-
-.player-backdrop {
-  object-fit: cover;
-  filter: blur(28px) saturate(1.3);
-  transform: scale(1.1);
-  opacity: 0.55;
-}
-
-/* Fondu vers le noir du thème, comme sur le lecteur de musique */
-.backdrop-overlay {
-  background: linear-gradient(
-    180deg,
-    rgba(18, 18, 18, 0.35) 0%,
-    rgba(18, 18, 18, 0.82) 55%,
-    #121212 100%
-  );
-}
-
-.player-layout {
-  position: relative;
-  z-index: 1;
+.player {
   height: 100%;
   min-height: 0;
-  max-width: 560px;
-  margin: 0 auto;
-  box-sizing: border-box;
-
-  padding:
-    clamp(4px, 1.5dvh, 16px)
-    max(24px, env(safe-area-inset-right))
-    max(18px, env(safe-area-inset-bottom))
-    max(24px, env(safe-area-inset-left));
-
-  display: flex;
-  flex-direction: column;
+  padding-top: clamp(4px, 1.5dvh, var(--sp-2));
+  padding-bottom: clamp(4px, 1.5dvh, var(--sp-2));
   align-items: center;
   justify-content: space-evenly;
-  gap: clamp(6px, 1.6dvh, 20px);
+  gap: clamp(4px, 1.8dvh, var(--sp-4));
+  text-align: center;
   overflow: hidden;
-  color: #fff;
 }
 
-/* ============ POCHETTE ============ */
-.cover-wrap {
-  flex: 0 1 auto;
-  min-height: 0;
-  display: flex;
-  justify-content: center;
-}
-
-.cover {
-  width: min(72vw, 36dvh, 340px);
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: 12px;
-  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.55);
-}
-
-.cover-fallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(145deg, #f2a65a, #b95750 45%, #281c3c);
-}
-
-.cover-fallback ion-icon {
-  font-size: clamp(56px, 12dvh, 110px);
-  color: rgba(255, 255, 255, 0.9);
-}
-
-/* ============ TITRE + STATUT ============ */
 .track-info {
   width: 100%;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
 }
 
 .track-info h1 {
   max-width: 100%;
-  margin: 0;
-  font-size: clamp(1.25rem, 3.6dvh, 1.75rem);
-  font-weight: 750;
-  line-height: 1.2;
-
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
-.status-pill {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--muted);
-}
-
-.status-pill.is-playing {
-  color: var(--green);
-  background: rgba(30, 215, 96, 0.14);
-}
-
-.status-pill.is-playing .status-dot {
-  background: var(--green);
-  animation: live-pulse 1.6s ease-out infinite;
-}
-
-.status-pill.is-loading .status-dot {
-  background: #ffc77a;
-}
-
-.status-pill.is-error {
-  color: #ff6b6b;
-  background: rgba(255, 107, 107, 0.14);
-}
-
-.status-pill.is-error .status-dot {
-  background: #ff6b6b;
-}
-
-@keyframes live-pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(30, 215, 96, 0.6); }
-  100% { box-shadow: 0 0 0 8px rgba(30, 215, 96, 0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .status-pill.is-playing .status-dot { animation: none; }
-}
-
-.error-text {
-  margin: 0;
-  color: #ff6b6b;
-  font-size: 0.85rem;
-}
-
-.load-error {
-  padding: 24px;
-}
-
-/* ============ VOLUME ============ */
-.volume-control {
+.volume {
   width: 100%;
-  max-width: 380px;
-  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+  gap: var(--sp-1);
 }
 
 .volume-range {
-  --bar-background: #555;
-  --bar-background-active: var(--green);
-  --knob-background: #fff;
-  --knob-size: 14px;
+  --bar-background: var(--app-text-3);
+  --bar-background-active: var(--app-accent);
+  --knob-background: var(--app-text);
+  --knob-size: 16px;
   --bar-height: 4px;
   padding: 0;
-  color: var(--muted);
+  color: var(--app-text-2);
 }
 
 .volume-range ion-icon {
   font-size: 20px;
-  color: var(--muted);
+  color: var(--app-text-2);
 }
 
-.volume-value {
-  margin-top: 2px;
-  font-size: 0.7rem;
-  color: var(--muted);
-  text-align: center;
-}
-
-/* ============ CONTRÔLES ============ */
-.transport-controls {
+.transport {
   width: 100%;
-  max-width: 340px;
+  max-width: 320px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-shrink: 0;
 }
 
-.side-button {
-  --color: #fff;
-  --padding-start: 10px;
-  --padding-end: 10px;
-}
-
-.side-button ion-icon {
-  font-size: clamp(26px, 4dvh, 32px);
+.transport .btn-icon ion-icon {
+  font-size: 32px;
 }
 
 .play-button {
-  --background: #fff;
-  --color: #000;
+  --background: var(--app-text);
+  --color: var(--app-accent-contrast);
   --border-radius: 50%;
   --padding-start: 0;
   --padding-end: 0;
-  --box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-
-  width: clamp(64px, 10dvh, 80px);
-  height: clamp(64px, 10dvh, 80px);
+  --box-shadow: none;
+  width: 72px;
+  height: 72px;
   margin: 0;
-  flex-shrink: 0;
 }
 
 .play-button ion-icon {
-  font-size: clamp(32px, 5dvh, 40px);
+  font-size: 36px;
 }
 
 .play-button ion-spinner {
-  --color: #000;
-  color: #000;
-  width: 30px;
-  height: 30px;
+  color: var(--app-accent-contrast);
+  width: 28px;
+  height: 28px;
 }
 
-/* ============ ARRÊTER ============ */
-.stop-button {
-  --color: #fff;
-  --border-color: rgba(255, 255, 255, 0.35);
-  --border-width: 1px;
-  --padding-start: 22px;
-  --padding-end: 22px;
-  margin: 0;
-  flex-shrink: 0;
-  text-transform: none;
-  font-weight: 600;
+.stop {
+  width: 100%;
 }
 
-/* ============ ÉCRANS COURTS ============ */
-@media (max-height: 640px) {
-  .cover {
-    width: min(50vw, 28dvh, 200px);
-  }
-
-  .track-info {
-    gap: 5px;
-  }
-
-  .status-pill {
-    padding: 3px 10px;
-  }
+.load-error {
+  padding: var(--sp-4);
+  text-align: center;
 }
 
-/* ============ PAYSAGE ============ */
-@media (orientation: landscape) and (max-height: 520px) {
-  .player-layout {
-    max-width: 900px;
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    column-gap: clamp(20px, 5vw, 48px);
-    row-gap: 6px;
-    align-content: center;
-    align-items: center;
-    justify-items: center;
+@media (orientation: portrait) and (max-height: 700px) {
+  .player {
+    gap: clamp(2px, 1dvh, var(--sp-2));
   }
 
-  .cover-wrap {
-    grid-column: 1;
-    grid-row: 1 / 5;
-  }
-
-  .cover {
-    width: min(100%, 62dvh);
-  }
-
-  .track-info,
-  .volume-control,
-  .transport-controls,
-  .stop-button {
-    grid-column: 2;
+  .player > .cover {
+    width: min(62vw, 28dvh, 240px);
   }
 
   .play-button {
-    width: 56px;
-    height: 56px;
+    width: clamp(56px, 9dvh, 68px);
+    height: clamp(56px, 9dvh, 68px);
+  }
+
+  .play-button ion-icon {
+    font-size: 32px;
+  }
+
+  .stop {
+    --btn-h: 42px;
+    min-height: 42px;
+    height: 42px;
   }
 }
 
-/* ============ TABLETTE / DESKTOP ============ */
-@media (min-width: 768px) {
-  .player-layout {
-    justify-content: center;
-    gap: clamp(14px, 3dvh, 32px);
+@media (orientation: portrait) and (max-height: 560px) {
+  .player > .cover {
+    width: min(48vw, 21dvh, 180px);
   }
 
-  .cover {
-    width: min(60vw, 42dvh, 380px);
+  .track-info {
+    gap: var(--sp-1);
+  }
+
+  .track-info h1 {
+    font-size: var(--fs-lg);
+  }
+
+  .transport .btn-icon ion-icon {
+    font-size: 26px;
+  }
+
+  .play-button {
+    width: 52px;
+    height: 52px;
+  }
+
+  .stop {
+    --btn-h: 38px;
+    min-height: 38px;
+    height: 38px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 700px) {
+  .player {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    column-gap: clamp(var(--sp-3), 4vw, var(--sp-5));
+    row-gap: clamp(2px, 1.5dvh, var(--sp-2));
+    align-content: center;
+    justify-items: center;
+    max-width: 900px;
+  }
+
+  .player > .cover {
+    grid-column: 1;
+    grid-row: 1 / 5;
+    width: min(42vw, 60dvh, 320px);
+    max-width: 100%;
+    align-self: center;
+  }
+
+  .track-info {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .volume {
+    grid-column: 2;
+    grid-row: 2;
+    max-width: 480px;
+  }
+
+  .transport {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .stop {
+    grid-column: 2;
+    grid-row: 4;
+    max-width: 480px;
   }
 }
 </style>
