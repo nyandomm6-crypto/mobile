@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocs,
   onSnapshot,
   serverTimestamp,
   setDoc,
@@ -27,6 +28,12 @@ function toUser(id: string, d: Record<string, any>): UserProfile {
   };
 }
 
+export interface UserStats {
+  favoris: number;
+  devices: number;
+  notificationReads: number;
+}
+
 export const userService = {
   watchAll(onData: (users: UserProfile[]) => void, onError?: (e: unknown) => void): Unsubscribe {
     return onSnapshot(
@@ -38,6 +45,23 @@ export const userService = {
       },
       (e) => onError?.(e),
     );
+  },
+
+  watchById(uid: string, onData: (user: UserProfile | null) => void, onError?: (e: unknown) => void): Unsubscribe {
+    return onSnapshot(
+      doc(db, 'users', uid),
+      (snap) => onData(snap.exists() ? toUser(snap.id, snap.data()) : null),
+      (e) => onError?.(e),
+    );
+  },
+
+  async getStats(uid: string): Promise<UserStats> {
+    const [favoris, devices, notificationReads] = await Promise.all([
+      getDocs(collection(db, 'users', uid, 'favoris')).then((s) => s.size).catch(() => 0),
+      getDocs(collection(db, 'users', uid, 'devices')).then((s) => s.size).catch(() => 0),
+      getDocs(collection(db, 'users', uid, 'notificationReads')).then((s) => s.size).catch(() => 0),
+    ]);
+    return { favoris, devices, notificationReads };
   },
 
   async setActif(uid: string, actif: boolean): Promise<void> {

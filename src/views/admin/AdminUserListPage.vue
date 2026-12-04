@@ -26,7 +26,15 @@
         <EmptyState v-else-if="!filtered.length" message="Aucun utilisateur trouvé." />
 
         <ion-list v-else class="app-list" lines="none">
-          <ion-item v-for="u in filtered" :key="u.uid" lines="none" class="app-item user-item">
+          <ion-item
+            v-for="u in filtered"
+            :key="u.uid"
+            button
+            detail
+            lines="none"
+            class="app-item user-item"
+            @click="router.push(`/admin/users/${u.uid}`)"
+          >
             <div slot="start" class="avatar" aria-hidden="true">{{ initials(u) }}</div>
             <ion-label>
               <h2>
@@ -46,7 +54,7 @@
               class="btn-icon"
               :aria-label="u.actif ? 'Désactiver' : 'Activer'"
               :disabled="u.uid === auth.user?.uid || busyUid === u.uid"
-              @click="confirmToggleActive(u)"
+              @click.stop="confirmToggleActive(u)"
             >
               <ion-icon slot="icon-only" :icon="u.actif ? personRemoveOutline : personAddOutline" />
             </ion-button>
@@ -56,7 +64,7 @@
               class="btn-icon"
               :aria-label="u.role === 'admin' ? 'Retirer admin' : 'Nommer admin'"
               :disabled="u.uid === auth.user?.uid || busyUid === u.uid"
-              @click="confirmToggleRole(u)"
+              @click.stop="confirmToggleRole(u)"
             >
               <ion-icon slot="icon-only" :icon="u.role === 'admin' ? shieldOutline : shieldCheckmarkOutline" />
             </ion-button>
@@ -66,7 +74,7 @@
               class="btn-icon is-danger"
               aria-label="Supprimer le profil"
               :disabled="u.uid === auth.user?.uid || busyUid === u.uid"
-              @click="confirmDelete(u)"
+              @click.stop="confirmDelete(u)"
             >
               <ion-icon slot="icon-only" :icon="trashOutline" />
             </ion-button>
@@ -83,6 +91,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent,
   IonList, IonItem, IonLabel, IonBadge, IonButton, IonIcon, IonSearchbar, IonChip,
@@ -97,6 +106,7 @@ import { useAuthStore } from '@/stores/auth.store';
 import { apiError } from '@/services/api.service';
 import type { UserProfile } from '@/types/User';
 
+const router = useRouter();
 const auth = useAuthStore();
 const { users, loading, error, loadUsers } = useUsers();
 const search = ref('');
